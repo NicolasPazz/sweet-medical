@@ -72,9 +72,13 @@ export class AuthService {
   }
 
   async login({ email, password }) {
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      throw new BadRequestError('Email y password son obligatorios');
+    }
+
     const usuario = await this.usuarioService.findByEmail(email);
 
-    if (!usuario) {
+    if (!usuario || !usuario.password) {
       throw new UnauthorizedError('El email y/o contraseña son incorrectos');
     }
 
