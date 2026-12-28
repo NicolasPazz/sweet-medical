@@ -30,9 +30,8 @@ const planSchema = new mongoose.Schema(
   { collection: 'planes', discriminatorKey: 'tipoPlan' },
 );
 
-planSchema.pre(/^find/, function (next) {
+planSchema.pre(/^find/, function () {
   this.populate('coberturasEspecialidad.especialidad').populate('coberturasPractica.practica');
-  next();
 });
 
 planSchema.loadClass(Plan);

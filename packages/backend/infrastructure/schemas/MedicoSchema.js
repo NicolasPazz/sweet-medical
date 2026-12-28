@@ -40,12 +40,11 @@ medicoSchema.virtual('turnosActualesYFuturos', {
   foreignField: 'medico',
 });
 
-medicoSchema.pre(/^find/, function (next) {
+medicoSchema.pre(/^find/, function () {
   this.populate('usuario')
     .populate({ path: 'especialidades', match: { activo: true } })
     .populate({ path: 'practicas', match: { activo: true } })
     .populate('sedes');
-  next();
 });
 
 medicoSchema.loadClass(Medico);

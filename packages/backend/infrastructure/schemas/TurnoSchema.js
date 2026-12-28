@@ -81,7 +81,7 @@ const turnoSchema = new mongoose.Schema(
   { collection: 'turnos' },
 );
 
-turnoSchema.pre(/^find/, function (next) {
+turnoSchema.pre(/^find/, function () {
   // Nota: antes acá se cortaba el populate de 'medico'/'paciente' cuando el turno
   // se traía desde el virtual `turnosActualesYFuturos` de Medico (flag _populatingFromMedico),
   // lo que dejaba esos campos como ObjectId sin hidratar. Se verificó que ni MedicoSchema,
@@ -92,7 +92,6 @@ turnoSchema.pre(/^find/, function (next) {
     .populate('paciente')
     .populate('slotsAsociados')
     .populate({ path: 'historialEstados.usuario' });
-  next();
 });
 
 function mapearAClaseEstado(estadoValor, turno) {

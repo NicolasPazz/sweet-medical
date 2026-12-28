@@ -11,9 +11,8 @@ const pacienteSchema = new mongoose.Schema(
   { timestamps: true, collection: 'pacientes' },
 );
 
-pacienteSchema.pre(/^find/, function (next) {
+pacienteSchema.pre(/^find/, function () {
   this.populate('usuario').populate('obraSocial').populate('plan');
-  next();
 });
 
 pacienteSchema.loadClass(Paciente);

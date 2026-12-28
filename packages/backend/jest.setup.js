@@ -1,3 +1,4 @@
+import os from 'node:os';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 
@@ -9,7 +10,8 @@ beforeAll(async () => {
   const dbName = process.env.MONGODB_DB_NAME;
 
   const connectionString = `${uri}/${dbName}_test?authSource=admin`;
-  await mongoose.connect(connectionString);
+  // The driver loads `os` with a dynamic import, which Jest cannot run in CommonJS mode.
+  await mongoose.connect(connectionString, { runtimeAdapters: { os } });
 });
 
 afterEach(() => {

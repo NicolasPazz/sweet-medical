@@ -16,9 +16,8 @@ const obraSocialSchema = new mongoose.Schema(
   { collection: 'obras_sociales' },
 );
 
-obraSocialSchema.pre(/^find/, function (next) {
+obraSocialSchema.pre(/^find/, function () {
   this.populate('planes');
-  next();
 });
 
 obraSocialSchema.loadClass(ObraSocial);
