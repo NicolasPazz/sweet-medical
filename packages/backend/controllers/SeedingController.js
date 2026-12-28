@@ -13,6 +13,13 @@ import { Rol } from '../domain/usuario/Rol.js';
 import { DiaSemana } from '../utils/enum/DiaSemana.js';
 import { NivelCobertura } from '../domain/cobertura/NivelCobertura.js';
 import { logger } from '../utils/logger.js';
+import {
+  ADMIN_USERNAME,
+  SEED_DOCTORS,
+  SEED_PATIENTS,
+  getSeedPassword,
+  seedEmail,
+} from '../utils/seedUsers.js';
 
 import { usuarioRepository } from '../infrastructure/repositories/UsuarioRepository.js';
 import { medicoRepository } from '../infrastructure/repositories/MedicoRepository.js';
@@ -171,8 +178,11 @@ export class SeedingController {
       const usuariosPacientesGenerados = [];
 
       // NO TOCAR!!!!!!!!!!
-      const passwordSistema = await bcrypt.hash('12345678', SALT_ROUNDS);
-      const usuarioSistema = new Usuario('SISTEMA', passwordSistema);
+      const passwordSistema = await bcrypt.hash(
+        getSeedPassword('SEED_ADMIN_PASSWORD'),
+        SALT_ROUNDS,
+      );
+      const usuarioSistema = new Usuario(ADMIN_USERNAME, passwordSistema);
       usuarioSistema.email = 'sistema@sweetmedical.com';
       usuarioSistema.roles.push(Rol.ADMIN);
       //
@@ -185,11 +195,13 @@ export class SeedingController {
 
       logger.info(`Se cargó usuario SISTEMA.`);
 
+      const seedUserPassword = getSeedPassword('SEED_USER_PASSWORD');
+
       // Generar lotes de Médicos
-      for (let i = 1; i <= 10; i++) {
-        const passwordHash = await bcrypt.hash(`pass123_${i}`, SALT_ROUNDS);
+      for (let i = 1; i <= SEED_DOCTORS; i++) {
+        const passwordHash = await bcrypt.hash(seedUserPassword, SALT_ROUNDS);
         const usuarioMedico = new Usuario(`medico${i}`, passwordHash);
-        usuarioMedico.email = `medico${i}@sweetmedical.com`;
+        usuarioMedico.email = seedEmail(usuarioMedico.nombreUsuario);
         usuarioMedico.roles.push(Rol.MEDICO);
         usuariosMedicosGenerados.push(usuarioMedico);
       }
@@ -197,10 +209,10 @@ export class SeedingController {
         await this.usuarioRepository.saveAll(usuariosMedicosGenerados);
 
       // Generar lotes de Pacientes
-      for (let i = 1; i <= 40; i++) {
-        const passwordHash = await bcrypt.hash(`pass123_${i}`, SALT_ROUNDS);
+      for (let i = 1; i <= SEED_PATIENTS; i++) {
+        const passwordHash = await bcrypt.hash(seedUserPassword, SALT_ROUNDS);
         const usuarioPaciente = new Usuario(`paciente${i}`, passwordHash);
-        usuarioPaciente.email = `paciente${i}@sweetmedical.com`;
+        usuarioPaciente.email = seedEmail(usuarioPaciente.nombreUsuario);
         usuarioPaciente.roles.push(Rol.PACIENTE);
         usuariosPacientesGenerados.push(usuarioPaciente);
       }
@@ -301,5 +313,4 @@ export class SeedingController {
       return next(error);
     }
   };
-
 }

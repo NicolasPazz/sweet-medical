@@ -102,6 +102,7 @@ jobs:
           MONGODB_URI: 'mongodb://127.0.0.1:27017'
           MONGODB_DB_NAME: 'sweetmedical_ci_test'
           MONGODB_REPLICA_SET: 'rs0'
+          SEED_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           CYPRESS_E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           CYPRESS_E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
 

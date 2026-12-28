@@ -45,11 +45,13 @@ packages/
 
 ```bash
 npm install
-cp packages/backend/.env.example packages/backend/.env   # set MONGODB_URI, etc.
+cp packages/backend/.env.example packages/backend/.env   # set MONGODB_URI, SEED_*_PASSWORD, etc.
 npm run dev    # backend and frontend together
 ```
 
 API docs (Swagger) are served at `http://localhost:3001/api-docs`.
+
+With an empty database, the first start loads test data. `SEED_ADMIN_PASSWORD` and `SEED_USER_PASSWORD` set the passwords of the admin and of the test users. To change them later, run `npm run change-passwords`.
 
 ## Tests
 

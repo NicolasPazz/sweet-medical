@@ -7,6 +7,7 @@
     "dev": "cross-env NODE_ENV=development node --watch index.js",
     "build": "node -e \"console.log('[@sweet-medical/backend] Listo para producción (sin compilación). Definir MONGODB_URI, MONGODB_DB_NAME y NODE_ENV en el entorno.')\"",
     "start": "node index.js",
+    "change-passwords": "node scripts/changePasswords.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "jest --runInBand"
