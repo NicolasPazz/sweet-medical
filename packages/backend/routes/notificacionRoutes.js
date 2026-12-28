@@ -1,6 +1,6 @@
 import express from 'express';
 import { NotificacionController } from '../controllers/NotificacionController.js';
-import { basicAuthUser } from '../middlewares/basicAuth.js';
+import { basicAuthAdmin, basicAuthUser } from '../middlewares/basicAuth.js';
 
 const notificacionController = new NotificacionController();
 const router = express.Router();
@@ -138,9 +138,11 @@ router
  * /notificaciones:
  *   post:
  *     summary: Crear una nueva notificación
- *     description: Crea una nueva notificación en el sistema para notificar a un usuario específico
+ *     description: Crea una nueva notificación en el sistema para notificar a un usuario específico. Requiere autenticación de un administrador.
  *     tags:
  *       - Notificaciones
+ *     security:
+ *       - basicAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -184,9 +186,23 @@ router
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: Falta autenticación o las credenciales son inválidas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: El usuario autenticado no es administrador
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       500:
  *         description: Error interno del servidor
  */
-router.route('/').post((req, res, next) => notificacionController.save(req, res, next));
+router
+  .route('/')
+  .post(basicAuthAdmin, (req, res, next) => notificacionController.save(req, res, next));
 
 export default router;

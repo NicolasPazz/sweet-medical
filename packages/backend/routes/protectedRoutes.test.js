@@ -1,5 +1,6 @@
 import request from 'supertest';
 import app from '../app.js';
+import { NotificacionModel } from '../infrastructure/schemas/NotificacionSchema.js';
 import { SedeModel } from '../infrastructure/schemas/SedeSchema.js';
 import { UsuarioModel } from '../infrastructure/schemas/UsuarioSchema.js';
 import bcrypt from 'bcryptjs';
@@ -16,17 +17,17 @@ const createUser = async (nombreUsuario, roles) => {
   });
 };
 
+beforeEach(async () => {
+  await UsuarioModel.collection.deleteMany({});
+  await createUser('admin', ['ADMIN']);
+  await createUser('paciente', ['PACIENTE']);
+});
+
+afterEach(async () => {
+  await UsuarioModel.collection.deleteMany({});
+});
+
 describe.each(['/pacientes/all', '/turnos/all'])('GET %s', (path) => {
-  beforeEach(async () => {
-    await UsuarioModel.collection.deleteMany({});
-    await createUser('admin', ['ADMIN']);
-    await createUser('paciente', ['PACIENTE']);
-  });
-
-  afterEach(async () => {
-    await UsuarioModel.collection.deleteMany({});
-  });
-
   it('rejects anonymous requests', async () => {
     const response = await request(app).get(path);
     expect(response.status).toBe(401);
@@ -43,6 +44,29 @@ describe.each(['/pacientes/all', '/turnos/all'])('GET %s', (path) => {
     const response = await request(app).get(path).auth('admin', PASSWORD);
     expect(response.status).toBe(200);
     expect(Array.isArray(response.body.data)).toBe(true);
+  });
+});
+
+describe('POST /notificaciones', () => {
+  const body = {
+    destinatario: '6a09dd781c91c496abde71c8',
+    remitente: '6a09dd781c91c496abde71f3',
+    mensaje: 'Mensaje de prueba',
+  };
+
+  beforeEach(async () => {
+    await NotificacionModel.collection.deleteMany({});
+  });
+
+  it.each([
+    ['anonymous requests', null, 401, 0],
+    ['users without the ADMIN role', 'paciente', 403, 0],
+    ['an admin', 'admin', 201, 1],
+  ])('answers to %s', async (_, username, status, created) => {
+    const call = request(app).post('/notificaciones').send(body);
+    const response = await (username ? call.auth(username, PASSWORD) : call);
+    expect(response.status).toBe(status);
+    expect(await NotificacionModel.collection.countDocuments()).toBe(created);
   });
 });
 
