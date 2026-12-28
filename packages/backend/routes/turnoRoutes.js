@@ -1,6 +1,11 @@
 import express from 'express';
 import { TurnoController } from '../controllers/TurnoController.js';
-import { basicAuthMedico, basicAuthPaciente, basicAuthUser } from '../middlewares/basicAuth.js';
+import {
+  basicAuthAdmin,
+  basicAuthMedico,
+  basicAuthPaciente,
+  basicAuthUser,
+} from '../middlewares/basicAuth.js';
 
 const turnoController = new TurnoController();
 const turnoRouter = express.Router();
@@ -653,9 +658,11 @@ turnoRouter
  * /turnos/all:
  *   get:
  *     summary: Obtener todos los turnos del sistema
- *     description: Retorna una lista de todos los turnos registrados en el sistema
+ *     description: Retorna una lista de todos los turnos registrados en el sistema. Requiere autenticación de un administrador.
  *     tags:
  *       - Turnos
+ *     security:
+ *       - basicAuth: []
  *     responses:
  *       200:
  *         description: Todos los turnos obtenidos exitosamente
@@ -671,10 +678,24 @@ turnoRouter
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/Turno'
+ *       401:
+ *         description: Falta autenticación o las credenciales son inválidas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: El usuario autenticado no es administrador
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       500:
  *         description: Error interno del servidor
  */
-turnoRouter.route('/all').get((req, res, next) => turnoController.getAll(req, res, next));
+turnoRouter
+  .route('/all')
+  .get(basicAuthAdmin, (req, res, next) => turnoController.getAll(req, res, next));
 
 /**
  * @swagger

@@ -1,6 +1,11 @@
 import express from 'express';
 import { PacienteController } from '../controllers/PacienteController.js';
-import { basicAuthMedico, basicAuthPaciente, basicAuthUser } from '../middlewares/basicAuth.js';
+import {
+  basicAuthAdmin,
+  basicAuthMedico,
+  basicAuthPaciente,
+  basicAuthUser,
+} from '../middlewares/basicAuth.js';
 
 const pacienteRouter = express.Router();
 const pacienteController = new PacienteController();
@@ -11,9 +16,11 @@ const pacienteController = new PacienteController();
  * /pacientes/all:
  *   get:
  *     summary: Obtener lista de todos los pacientes
- *     description: Retorna una lista completa de todos los pacientes registrados en el sistema con información de obra social y plan
+ *     description: Retorna una lista completa de todos los pacientes registrados en el sistema con información de obra social y plan. Requiere autenticación de un administrador.
  *     tags:
  *       - Pacientes
+ *     security:
+ *       - basicAuth: []
  *     responses:
  *       200:
  *         description: Lista de pacientes obtenida exitosamente
@@ -29,6 +36,18 @@ const pacienteController = new PacienteController();
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/Paciente'
+ *       401:
+ *         description: Falta autenticación o las credenciales son inválidas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: El usuario autenticado no es administrador
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       500:
  *         description: Error interno del servidor
  *         content:
@@ -38,7 +57,7 @@ const pacienteController = new PacienteController();
  */
 pacienteRouter
   .route('/all')
-  .get((req, res, next) => pacienteController.leerPacientes(req, res, next));
+  .get(basicAuthAdmin, (req, res, next) => pacienteController.leerPacientes(req, res, next));
 
 // Historial del paciente autenticado por header
 pacienteRouter

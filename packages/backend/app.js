@@ -7,7 +7,7 @@ import { notFoundHandler } from './middlewares/notFoundHandler.js';
 import { errorLogger } from './middlewares/errorLogger.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { logger } from './utils/logger.js';
-import { getHost, getPort, getPublicBaseUrl } from './utils/serverConfig.js';
+import { getHost, getPort, getPublicBaseUrl, isSeedingEnabled } from './utils/serverConfig.js';
 import '../backend/cronjobs/generadorSlots.js';
 import '../backend/cronjobs/GeneradorNotificacionesAviso.js';
 
@@ -114,6 +114,7 @@ app.launch = function () {
     logger.info(`URL pública configurada: ${baseUrl}`);
     logger.info(`Health check: ${baseUrl}/health`);
     logger.info(`Documentación Swagger: ${baseUrl}/api-docs`);
+    logger.info(`Endpoint de seeding: ${isSeedingEnabled() ? 'habilitado' : 'deshabilitado'}`);
 
     try {
       /*logger.info('Ejecutando carga automática...');

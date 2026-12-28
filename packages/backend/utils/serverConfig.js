@@ -16,3 +16,8 @@ export function getPublicBaseUrl(port = getPort()) {
   }
   return `http://localhost:${port}`;
 }
+
+/** The seeding endpoint wipes the whole database, so it stays off unless explicitly enabled. */
+export function isSeedingEnabled() {
+  return process.env.ENABLE_SEEDING === 'true';
+}
