@@ -8,7 +8,13 @@ export class UsuarioRepository {
     usuario.id = (datos._id ?? datos.id)?.toString();
     usuario.nombreUsuario = datos.nombreUsuario;
     usuario.email = datos.email;
-    usuario.password = datos.password;
+    // No enumerable: queda disponible para validar credenciales pero no sale en las respuestas JSON.
+    Object.defineProperty(usuario, 'password', {
+      value: datos.password,
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
     usuario.roles = datos.roles ?? [];
     usuario.dni = datos.dni;
     usuario.activo = datos.activo ?? false;

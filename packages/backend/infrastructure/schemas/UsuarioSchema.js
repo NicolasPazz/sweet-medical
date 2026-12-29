@@ -71,6 +71,14 @@ const usuarioSchema = new mongoose.Schema(
   { timestamps: true, collection: 'usuarios' },
 );
 
+// El hash nunca se devuelve, ni siquiera cuando el usuario viene populado en un medico o paciente.
+usuarioSchema.set('toJSON', {
+  transform: (_doc, ret) => {
+    delete ret.password;
+    return ret;
+  },
+});
+
 usuarioSchema.loadClass(Usuario);
 
 export const UsuarioModel = mongoose.model('Usuario', usuarioSchema);
